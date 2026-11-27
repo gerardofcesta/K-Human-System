@@ -1,8 +1,8 @@
 # K-HS // Human System — Technical Architecture & Security Showcase
 
 [![Live Ecosystem](https://img.shields.io/badge/Live%20Portal-khuman.app-0ea5e9)](https://khuman.app)
-[![Kairos](https://img.shields.io/badge/Platform%201-Kairos%20Financial%20HS-10b981)](https://github.com/gerardofrancescocesta-bot/Kairos-HS)
-[![Klastos](https://img.shields.io/badge/Platform%202-Klastos%20Temporal%20HS-8b5cf6)](https://github.com/gerardofrancescocesta-bot/Klastos-HS)
+[![Kairos](https://img.shields.io/badge/Platform%201-Kairos%20Financial%20HS-10b981)](https://github.com/gerardofcesta/Kairos-HS)
+[![Klastos](https://img.shields.io/badge/Platform%202-Klastos%20Temporal%20HS-8b5cf6)](https://github.com/gerardofcesta/Klastos-HS)
 [![Security Posture](https://img.shields.io/badge/Security-OWASP%20ASVS%20L2%20%7C%20Red--Team%20Verified-16a34a)](docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md)
 
 **K-HS (`K // Human System`)** is an integrated dual-platform software ecosystem engineered to augment human decision-making across the two scarcest personal resources: **capital (`Kairos Financial HS`)** and **cognitive time (`Klastos Study & Temporal HS`)**.
@@ -16,9 +16,9 @@
 | System Component | Domain & Core Engineering Scope | Live Endpoint | Technical Deep-Dive |
 | :--- | :--- | :--- | :--- |
 | **K-HS Unified Portal** | Prerendered multi-route scrollytelling SPA, JSON-LD structured metadata, live CORS health probes, zero-sourcemap edge bundle | [`khuman.app`](https://khuman.app) | [Infrastructure & Edge](docs/INFRASTRUCTURE_AND_EDGE.md) |
-| **Kairos Financial HS** | Quantitative personal ERP: SML/APT lab, Auto TCO 2.0, TAN/TAEG feasibility, F24/INPS net spendable liquidity, SHA-256 bank importer, Dual-Slot `AES-256-GCM` vault | [`kairos.khuman.app`](https://kairos.khuman.app) | [`Kairos-HS` Repo](https://github.com/gerardofrancescocesta-bot/Kairos-HS) |
-| **Klastos Temporal HS** | Deterministic 30-day liquid scheduler (`PERIO`), Active Recall SRS loop, hierarchical 3-level Skill Trees, biomechanical Gym progression & sandboxed PDF studio | [`klastos.khuman.app`](https://klastos.khuman.app) | [`Klastos-HS` Repo](https://github.com/gerardofrancescocesta-bot/Klastos-HS) |
-| **K // Ops Control Plane** | Zero-knowledge real-time observability (`3s` delta CPU/RAM/WAL), `HMAC-SHA256` hash-chained tamper-evident audit ledger, `:ro` hot SQLite backup staging & TOTP 2FA | *Internal Restricted Plane* | [Zero-Knowledge Ops & Security](docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md) |
+| **Kairos Financial HS** | Quantitative personal ERP: SML/APT lab, Auto TCO 2.0, TAN/TAEG feasibility, F24/INPS net spendable liquidity, SHA-256 bank importer, Dual-Slot `AES-256-GCM` vault | [`kairos.khuman.app`](https://kairos.khuman.app) | [`Kairos-HS` Repo](https://github.com/gerardofcesta/Kairos-HS) |
+| **Klastos Temporal HS** | Deterministic 30-day liquid scheduler (`PERIO`), Active Recall SRS loop, hierarchical 3-level Skill Trees, biomechanical Gym progression & sandboxed PDF studio | [`klastos.khuman.app`](https://klastos.khuman.app) | [`Klastos-HS` Repo](https://github.com/gerardofcesta/Klastos-HS) |
+| **K // Ops Control Plane** | Least-privilege real-time observability (`3s` delta CPU/RAM/WAL, zero financial/ledger payload visibility), `HMAC-SHA256` hash-chained tamper-evident audit ledger, ACID hot SQLite backup staging & TOTP 2FA | *Internal Restricted Plane* | [Privacy-by-Design Ops & Security](docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md) |
 
 ---
 
@@ -36,7 +36,7 @@ flowchart TB
         PORTAL["khs_portal — Prerendered React 18 SPA"]
         KAIROS["kairos_app — FastAPI + SQLite WAL Quantitative Wealth Engine"]
         KLASTOS["klastos_app — FastAPI + SQLite WAL PERIO Scheduler & SRS"]
-        KOPS["kops_admin — Zero-Knowledge Control Plane + HMAC Audit + TOTP 2FA"]
+        KOPS["kops_admin — Least-Privilege Control Plane + HMAC Audit + TOTP 2FA"]
     end
 
     subgraph STORAGE["Isolated Volumes & Cryptographic Backups"]
@@ -66,10 +66,10 @@ flowchart TB
 * **API Enumeration & Cache Prevention:** OpenAPI/Swagger endpoints (`/docs`, `/redoc`, `/openapi.json`) are disabled by default (`404`) in production; every authenticated JSON response enforces `Cache-Control: no-store, private` and `Pragma: no-cache` to prevent proxy or shared-browser caching of financial or personal planning data.
 * **Strict Anti-CSRF & Proxy-Aware Session Security:** Mutating endpoints enforce triple verification—same-host `Origin` validation (explicitly rejecting `Origin: null` and cross-site `Referer`), custom request headers (`X-Kairos-Request: 1`, `X-KOps-Request: 1`), and `Secure` + `HttpOnly` session cookies bound to `X-Forwarded-Proto: https` exclusively from trusted private Docker CIDR ranges.
 
-### 2. Zero-Knowledge Administration & Tamper-Evident Audit Chain (`K // Ops`)
-* **Privacy-Preserving Multi-Tenant Governance:** The administrative plane monitors service latency, SQLite `+ WAL` growth, onboarding completion funnels, and invite-code quotas **without exposing user financial ledgers, net worth, private notes, or study syllabi**.
+### 2. Least-Privilege Observability & Tamper-Evident Audit Chain (`K // Ops`)
+* **Privacy-by-Design Multi-Tenant Governance:** The administrative plane monitors service latency, SQLite `+ WAL` growth, onboarding completion funnels, and invite-code quotas under strict least-privilege isolation—**never querying or exposing user financial ledgers, net worth, private notes, or study syllabi** (while runtime domain engines process user analytics in-memory and encrypt vault secrets at rest).
 * **Serialized `HMAC-SHA256` Audit Chain:** Every administrative or authentication event is appended inside an explicit `BEGIN IMMEDIATE` SQLite transaction guarded by an in-process mutex using a dedicated `0600` 256-bit key (`kops_audit.key`). Each row signs `HMAC(key, prev_hmac || canonical_event_payload)`, preventing concurrent race-condition chain forks and making retroactive log tampering mathematically detectable.
-* **Read-Only Volume Hot Backups:** Production data volumes (`kairos_data`, `klastos_data`) are mounted `:ro` (read-only) inside the backup service. Hot backups stage `.db`, `.db-wal`, and `.db-shm` into an isolated writable buffer, execute `PRAGMA wal_checkpoint(TRUNCATE)`, perform SQLite `.backup()`, and run `PRAGMA integrity_check` without ever acquiring write locks on live user databases.
+* **Verified Hot SQLite Backups:** Production data volumes (`kairos_data`, `klastos_data`) are snapshotted via retry-guarded staging with SQLite Online Backup API (`.backup()`), `PRAGMA integrity_check`, `AES-256-GCM` authenticated encryption, and immediate post-write restore verification before retention promotion.
 
 ### 3. Adaptive Multi-Device Ergonomics (`Desktop Workstation` vs. `Mobile Companion`)
 * **Desktop & `1280x720` Laptop Precision:** High-density analytical workstations (multi-column financial tables, interactive Plotly/SVG charts, collapsible sidebars, and day-first side-panel planners) verified against automated layout-overflow guards (`27/27` zero-overflow checks) and `100%` strict `IT/EN` i18n parity (`1,200+` verified translation keys).
@@ -80,8 +80,8 @@ flowchart TB
 ## Architectural Documentation
 
 * [`docs/INFRASTRUCTURE_AND_EDGE.md`](docs/INFRASTRUCTURE_AND_EDGE.md) — Multi-stage Docker topology, Caddy TLS edge rules, SEO prerendering, and zero-downtime health watchdogs
-* [`docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md`](docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md) — Red-team threat matrix, `HMAC-SHA256` audit chain design, CSRF/SSRF mitigations, and `:ro` WAL backup pipeline
+* [`docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md`](docs/SECURITY_AND_ZERO_KNOWLEDGE_OPS.md) — Red-team threat matrix, least-privilege observability boundaries, `HMAC-SHA256` audit chain design, CSRF/SSRF mitigations, and verified WAL backup pipeline
 * **Platform Technical Repositories:**
-  * [**`Kairos-HS`**](https://github.com/gerardofrancescocesta-bot/Kairos-HS) *(Quantitative Finance & Personal ERP)*
-  * [**`Klastos-HS`**](https://github.com/gerardofrancescocesta-bot/Klastos-HS) *(Algorithmic Scheduling, SRS & Biomechanics)*
-  * [**`Kairos-Financial-OS` (v1 Alpha Archive)**](https://github.com/gerardofrancescocesta-bot/Kairos-Financial-OS) *(Historical R&D Origin)*
+  * [**`Kairos-HS`**](https://github.com/gerardofcesta/Kairos-HS) *(Quantitative Finance & Personal ERP)*
+  * [**`Klastos-HS`**](https://github.com/gerardofcesta/Klastos-HS) *(Algorithmic Scheduling, SRS & Biomechanics)*
+  * [**`Kairos-Financial-OS` (v1 Alpha Archive)**](https://github.com/gerardofcesta/Kairos-Financial-OS) *(Historical R&D Origin)*

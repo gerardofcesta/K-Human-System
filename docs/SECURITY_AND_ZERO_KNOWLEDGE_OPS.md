@@ -1,4 +1,6 @@
-# Adversarial Security & Zero-Knowledge Operations — K-HS
+# Adversarial Security & Least-Privilege Operations (`Privacy-by-Design`) — K-HS
+
+> **Terminology & Compliance Precision:** Within **K-HS**, runtime domain services (`kairos_app`, `klastos_app`) process financial cashflows, bank imports, and schedules in-memory per authenticated tenant while encrypting vault secrets at rest (`AES-256-GCM`). The administrative plane (`K // Ops`) enforces **Least-Privilege / Zero-Payload Observability**—it monitors infrastructure telemetry, WAL sizes, and authentication security events without querying or exposing user financial ledgers, net worth, or personal schedules.
 
 ## 1. Red-Team Verification Matrix
 
@@ -29,9 +31,9 @@ $$\mathrm{HMAC}_i = \mathrm{HMAC\text{-}SHA256}\left(K_{\mathrm{audit}},\; \math
 
 ---
 
-## 3. Non-Intrusive `:ro` SQLite WAL Hot Backups
+## 3. Verified SQLite WAL Hot Backups (Online Backup API + `:ro` Retry Guard)
 
-To guarantee that a compromise or bug in the backup scheduler can never corrupt live user databases:
+To guarantee both **non-intrusive isolation** (backup workers cannot corrupt live volumes mounted `:ro`) and **consistency during concurrent FastAPI WAL checkpoints**, `_hot_copy_sqlite` combines bounded retry-backoff staging (`50ms -> 150ms -> 350ms`), SQLite's Online `.backup()` API, `PRAGMA integrity_check`, `AES-256-GCM` authenticated encryption, and an immediate post-write decrypt-and-verify gate:
 
 ```mermaid
 sequenceDiagram
