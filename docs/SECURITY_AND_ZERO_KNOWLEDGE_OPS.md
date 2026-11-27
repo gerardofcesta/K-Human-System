@@ -21,7 +21,7 @@ Before public beta deployment, the entire 4-service stack underwent automated ad
 
 Administrative actions (user suspension, session revocation, invite lifecycle, backup creation, 2FA changes, and failed login attempts) are recorded in an append-only SQLite table protected by a sequential `HMAC-SHA256` chain:
 
-$$\text{HMAC}_i = \operatorname{HMAC-SHA256}\!\left(K_{\text{audit}},\; \text{HMAC}_{i-1} \,\|\, \text{CanonicalJSON}(e_i)\right)$$
+$$\mathrm{HMAC}_i = \mathrm{HMAC\text{-}SHA256}\left(K_{\mathrm{audit}},\; \mathrm{HMAC}_{i-1} \,\|\, \mathrm{CanonicalJSON}(e_i)\right)$$
 
 ### Concurrency & Key-Rotation Invariants
 1. **Decoupled Audit Key (`kops_audit.key`):** Stored with `0600` owner-only permissions independently of inter-service transport keys (`KOPS_SERVICE_KEY`), with authenticated re-anchoring (`AUDIT_CHAIN_REANCHORED`) when keys are rotated.

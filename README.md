@@ -26,23 +26,23 @@
 
 ```mermaid
 flowchart TB
-    USER["Browser / Mobile PWA Client\n(Desktop >=1024px | Laptop 1280x720 | Mobile 375px)"]
+    USER["Browser / Mobile PWA Client (Desktop >=1024px | Laptop 1280x720 | Mobile 375px)"]
 
     subgraph EDGE["Edge Reverse Proxy (Caddy 2 — TLS 1.3 / HSTS / Route Isolation)"]
-        CADDY["Caddy Ingress\n- Strict-Transport-Security\n- Blocks /api/ops/* & /releases/* (404)\n- Restricted X-Forwarded-Proto Trust"]
+        CADDY["Caddy Ingress — HSTS · Blocks /api/ops/* & /releases/* (404)"]
     end
 
-    subgraph RUNTIME["Unprivileged Docker Network (cap_drop: [ALL], non-root UID, 0 .map sourcemaps)"]
-        PORTAL["khs_portal\nStatic Prerendered React 18 SPA"]
-        KAIROS["kairos_app (FastAPI + SQLite WAL)\nQuantitative Wealth & Fiscal Engine"]
-        KLASTOS["klastos_app (FastAPI + SQLite WAL)\nPERIO Scheduler, SRS & Sandboxed PDF"]
-        KOPS["kops_admin (Zero-Knowledge Control Plane)\nHMAC Audit Chain + TOTP 2FA + Hot Backup"]
+    subgraph RUNTIME["Unprivileged Docker Network (cap_drop: ALL, non-root UID, 0 .map sourcemaps)"]
+        PORTAL["khs_portal — Prerendered React 18 SPA"]
+        KAIROS["kairos_app — FastAPI + SQLite WAL Quantitative Wealth Engine"]
+        KLASTOS["klastos_app — FastAPI + SQLite WAL PERIO Scheduler & SRS"]
+        KOPS["kops_admin — Zero-Knowledge Control Plane + HMAC Audit + TOTP 2FA"]
     end
 
     subgraph STORAGE["Isolated Volumes & Cryptographic Backups"]
         VKAIROS[("kairos_data (WAL)")]
         VKLASTOS[("klastos_data (WAL)")]
-        VBAK[("Encrypted Hot Backups\n(Stage Copy -> WAL Truncate -> Integrity Check)")]
+        VBAK[("Encrypted Hot Backups (Stage Copy -> WAL Truncate -> Integrity Check)")]
     end
 
     USER -->|"HTTPS TLS 1.3"| CADDY
